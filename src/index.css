@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+body {
+    background-color: #2A1241;
+    display: flex;
+    flex-direction: column;
+    color: white;
+
+}
