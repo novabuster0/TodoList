@@ -1,24 +1,49 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Body from "./Components/Body";
 import Header from "./Components/Header";
 
 function App() {
-    const [objects, setObjects] = useState([
-        { name: "make a new game", state: "cancelled" },
-        { name: "make a progress in game", state: "inProgress" },
-        { name: "complete a new game", state: "completed" },
-    ]);
+    const localStorageDataName = "objects";
+    const [objects, setObjects] = useState([]);
+
+    useEffect(() => {
+        const saved = localStorage.getItem(localStorageDataName);
+        if (saved) {
+            setObjects(JSON.parse(saved));
+        }
+    }, []);
 
     const handleAddBtns = (name, state) => {
         let newObjects = [...objects];
-        newObjects.push({ name: name, state: state });
+        newObjects.push({
+            name: name,
+            state: state,
+            number: newObjects.length,
+        });
         setObjects(newObjects);
+        localStorage.setItem(localStorageDataName, JSON.stringify(newObjects));
     };
+
+    const handleremoveObjectBtn = (objectIndex) => {
+        let newObjects = objects
+            .filter((object, index) => objectIndex !== index)
+            .map((object, index) => ({
+                name: object.name,
+                state: object.state,
+                number: index,
+            }));
+        setObjects(newObjects);
+        localStorage.setItem(localStorageDataName, JSON.stringify(newObjects));
+    };
+
     return (
-        <>
+        <div className="min-h-screen h-screen flex flex-col ">
             <Header btnsHandler={handleAddBtns} />
-            <Body objects={objects} />
-        </>
+            <Body
+                objects={objects}
+                objectRemoveHandler={handleremoveObjectBtn}
+            />
+        </div>
     );
 }
 
